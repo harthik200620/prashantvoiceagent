@@ -1,0 +1,6 @@
+{
+  "trunk": {
+    "name": "plivo-inbound",
+    "numbers": ["${INBOUND_NUMBER_E164}"]
+  }
+}

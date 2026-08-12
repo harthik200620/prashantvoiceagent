@@ -1,0 +1,35 @@
+# Optional local dev stack for machines WITH Docker (the Windows dev flow in the
+# README does not need this — it uses console mode + SQLite, or LiveKit Cloud).
+#   docker compose -f infra/docker-compose.dev.yml up -d
+# LiveKit dev mode uses key "devkey" / secret "secret".
+
+name: voiceagents-dev
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  livekit:
+    image: livekit/livekit-server:v1.13.5
+    command: ["--dev", "--bind", "0.0.0.0"]
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50100:50000-50100/udp"
+    depends_on:
+      - redis
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_PASSWORD: voiceagents
+      POSTGRES_DB: voiceagents
+    volumes:
+      - pg-dev-data:/var/lib/postgresql/data
+
+volumes:
+  pg-dev-data:

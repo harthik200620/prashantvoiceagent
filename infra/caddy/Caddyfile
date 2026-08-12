@@ -1,0 +1,11 @@
+# TLS termination for the dashboard and LiveKit signaling (wss).
+# Domains come from .env via compose env_file. Caddy fetches Let's Encrypt
+# certs automatically — DNS A records must point at the VM first.
+
+{$LIVEKIT_DOMAIN} {
+	reverse_proxy 127.0.0.1:7880
+}
+
+{$DASHBOARD_DOMAIN} {
+	reverse_proxy 127.0.0.1:3000
+}

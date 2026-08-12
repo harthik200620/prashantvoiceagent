@@ -1,0 +1,9 @@
+{
+  "trunk": {
+    "name": "plivo-outbound",
+    "address": "${PLIVO_TRUNK_DOMAIN}",
+    "numbers": ["${INBOUND_NUMBER_E164}"],
+    "auth_username": "${PLIVO_TERMINATION_USERNAME}",
+    "auth_password": "${PLIVO_TERMINATION_PASSWORD}"
+  }
+}

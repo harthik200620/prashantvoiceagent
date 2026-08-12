@@ -1,0 +1,35 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# secrets & local data
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+recordings/
+
+# node / dashboard
+node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/.env*.local
+
+# editors / os
+.DS_Store
+.idea/
+.vscode/
+
+# local tool/session state
+.claude/
+console_*.log
+
+# rendered from infra/sip/*.template.json + infra/livekit/*.yaml at deploy time
+infra/generated/

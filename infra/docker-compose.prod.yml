@@ -1,0 +1,107 @@
+# Single Mumbai VM production stack.
+#   Bring-up:   scripts/vm/deploy.sh   (renders configs, then compose up)
+#   Recording:  docker compose --profile recording up -d
+#   Local PG:   docker compose --profile local-db up -d   (skip when on Supabase)
+#
+# livekit/sip/egress/worker/caddy use host networking: WebRTC needs 10,000
+# UDP ports (50000-60000) plus SIP RTP (10000-20000) — not viable via docker-proxy.
+
+name: voiceagents
+
+services:
+  redis:
+    image: redis:7-alpine
+    network_mode: host
+    command: ["redis-server", "--bind", "127.0.0.1", "--port", "6379", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  livekit:
+    image: livekit/livekit-server:v1.13.5
+    network_mode: host
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes:
+      - ./generated/livekit.yaml:/etc/livekit.yaml:ro
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  sip:
+    image: livekit/sip:v1.9.0
+    network_mode: host
+    command: ["--config", "/etc/sip.yaml"]
+    volumes:
+      - ./generated/sip.yaml:/etc/sip.yaml:ro
+    depends_on:
+      - redis
+      - livekit
+    restart: unless-stopped
+
+  egress:
+    image: livekit/egress:v1.14.0
+    network_mode: host
+    profiles: ["recording"]
+    environment:
+      EGRESS_CONFIG_FILE: /etc/egress.yaml
+    volumes:
+      - ./generated/egress.yaml:/etc/egress.yaml:ro
+      - ./recordings:/out
+    depends_on:
+      - redis
+      - livekit
+    restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    profiles: ["local-db"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voiceagents}
+      POSTGRES_DB: voiceagents
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.worker
+    network_mode: host
+    env_file:
+      - ../.env
+    environment:
+      LIVEKIT_URL: ws://127.0.0.1:7880
+      LOG_JSON: "true"
+      ENV: prod
+    depends_on:
+      - livekit
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ../dashboard
+      dockerfile: ../infra/Dockerfile.dashboard
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - ../.env
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    network_mode: host
+    env_file:
+      - ../.env
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  pg-data:
+  caddy-data:
+  caddy-config:

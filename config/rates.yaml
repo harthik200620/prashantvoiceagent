@@ -1,0 +1,66 @@
+# Rate card: what each provider/model costs, used to compute ₹ per call.
+# Keys are "<provider>/<model>" matching what LiveKit usage events report
+# (metering normalizes provider names to lowercase; unknown keys cost ₹0 + a WARN log).
+#
+# Units:
+#   audio_minute  -> STT       (billed on audio seconds / 60)
+#   tokens        -> LLM       (usd_in/out per 1M tokens; cached input discounted)
+#   characters    -> TTS       (per 1M or per 1k characters)
+#   minute        -> telephony / infra (billed on call wall-clock minutes)
+#
+# Give either inr_* or usd_* — USD is converted at usd_inr (env USD_INR wins over this file).
+# Sources: user's researched plan of 2026-08-11; [E] = estimate, verify on billing day.
+
+usd_inr: 88.0
+
+rates:
+  "sarvam/saarika:v2.5":
+    unit: audio_minute
+    inr_per_min: 0.50            # ₹30/hr, sarvam.ai/api-pricing
+  "sarvam/saaras:v3":
+    unit: audio_minute
+    inr_per_min: 0.50
+  "assemblyai/universal-streaming":
+    unit: audio_minute
+    usd_per_min: 0.0025          # $0.15/hr
+  "deepgram/nova-3":
+    unit: audio_minute
+    usd_per_min: 0.0092
+  "google/gemini-2.5-flash-lite":
+    unit: tokens
+    usd_in_per_1m: 0.10
+    usd_out_per_1m: 0.40
+    cached_in_multiplier: 0.25   # implicit-cache discount applied to cached input tokens
+  "google/gemini-2.5-flash":
+    unit: tokens
+    usd_in_per_1m: 0.30
+    usd_out_per_1m: 2.50
+    cached_in_multiplier: 0.25
+  "inworld/inworld-tts-1.5-mini":
+    unit: characters
+    usd_per_1m_chars: 5.0        # enterprise tier; on-demand is $25/M — set to YOUR tier
+  "inworld/inworld-tts-1.5-max":
+    unit: characters
+    usd_per_1m_chars: 10.0
+  "sarvam/bulbul:v3":
+    unit: characters
+    inr_per_1k_chars: 3.0        # ₹30/10k chars
+  "telephony/plivo":
+    unit: minute
+    inr_per_min: 0.60            # [E] verify on Plivo India rate sheet after signup
+  "infra/self":
+    unit: minute
+    inr_per_min: 0.10            # [E] VM + egress amortization at ~30k min/mo
+
+  # Mock providers (keyless console/demo calls) — priced like the real Hindi
+  # stack so demo calls show a realistic ₹ figure on the dashboard.
+  "mock/mock-stt":
+    unit: audio_minute
+    inr_per_min: 0.50
+  "mock/mock-llm":
+    unit: tokens
+    inr_in_per_1m: 8.80
+    inr_out_per_1m: 35.20
+  "mock/mock-tts":
+    unit: characters
+    inr_per_1k_chars: 0.44

@@ -1,0 +1,24 @@
+# LiveKit egress config TEMPLATE (envsubst -> infra/generated/egress.yaml).
+# Only started with:  docker compose --profile recording up -d
+
+api_key: ${LIVEKIT_API_KEY}
+api_secret: ${LIVEKIT_API_SECRET}
+ws_url: ws://127.0.0.1:7880
+insecure: true
+
+redis:
+  address: 127.0.0.1:6379
+
+# S3-compatible output (Cloudflare R2). Leave S3_* empty in .env to write
+# to the local ./recordings volume instead.
+s3:
+  access_key: ${S3_ACCESS_KEY_ID}
+  secret: ${S3_SECRET_ACCESS_KEY}
+  region: ${S3_REGION}
+  endpoint: ${S3_ENDPOINT}
+  bucket: ${S3_BUCKET}
+  force_path_style: true
+
+logging:
+  level: info
+  json: true

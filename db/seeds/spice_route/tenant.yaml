@@ -1,0 +1,61 @@
+# Spice Route demo tenant. Seeded idempotently by db/seeds/seed.py.
+
+client:
+  name: Spice Route
+  slug: spice-route
+  contact_phone: "+918041234567"
+  billing_rate_inr_per_min: 3.00   # what the restaurant is billed per minute
+
+agent:
+  slug: reception
+  name: Spice Route Reception
+  language: hinglish
+  voice_id: ""                     # paste your cloned Inworld voice id here later
+  inbound_number: ""               # set to the +91 DID after Plivo purchase
+  persona_file: persona.md
+  tools_enabled:
+    - search_kb
+    - book_table
+    - lookup_booking
+    - capture_lead
+    - transfer_to_human
+    - end_call
+  provider_config:
+    providers:
+      stt: { provider: sarvam, model: "saarika:v2.5", language: hi-IN, fallback: [deepgram] }
+      llm: { provider: google, model: gemini-2.5-flash-lite, temperature: 0.5 }
+      tts: { provider: inworld, model: inworld-tts-1.5-mini, fallback: [sarvam] }
+      embeddings: { provider: gemini }
+    persona:
+      display_name: Ananya
+      business_name: Spice Route
+      city: Bengaluru
+      language_policy: hinglish
+      greeting_text: >-
+        Namaste! Main Spice Route ki AI assistant Ananya bol rahi hoon.
+        Table booking ya menu ke baare mein kya madad kar sakti hoon?
+      facts:
+        hours: "Tue-Sun 12:00-3:30 PM and 7:00-11:00 PM; Monday closed"
+        address: "100 Feet Road, Indiranagar, Bengaluru"
+    latency:
+      thinking_audio: false
+    transfer:
+      phone_number: "+918041234567"
+      mode: cold
+    booking:
+      slot_minutes: 30
+      capacity_per_slot: 20        # covers-per-slot the kitchen can absorb
+      max_party_size: 12
+      advance_days: 14
+
+# Seed bookings stack the coming Friday/Saturday dinner near capacity so
+# availability refusals are demonstrable. Dates resolve at seed time.
+bookings:
+  - { next_weekday: friday,   time: "19:30", party_size: 8,  name: "Sharma",  phone: "9876500001" }
+  - { next_weekday: friday,   time: "19:45", party_size: 7,  name: "Iyer",    phone: "9876500002" }
+  - { next_weekday: friday,   time: "20:00", party_size: 10, name: "Khan",    phone: "9876500003" }
+  - { next_weekday: saturday, time: "19:30", party_size: 12, name: "Mehta",   phone: "9876500004" }
+  - { next_weekday: saturday, time: "19:40", party_size: 8,  name: "Rao",     phone: "9876500005" }  # fills 19:30 slot to 20/20
+  - { next_weekday: saturday, time: "20:00", party_size: 6,  name: "Das",     phone: "9876500006" }
+  - { next_weekday: saturday, time: "20:15", party_size: 8,  name: "Kapoor",  phone: "9876500007" }
+  - { next_weekday: tuesday,  time: "13:00", party_size: 4,  name: "Nair",    phone: "9876500008" }

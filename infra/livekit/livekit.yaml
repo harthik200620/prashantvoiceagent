@@ -1,0 +1,28 @@
+# LiveKit server config TEMPLATE — ${VARS} are filled by scripts/vm/deploy.sh
+# (envsubst) into infra/generated/livekit.yaml, which the compose file mounts.
+
+port: 7880
+bind_addresses:
+  - "0.0.0.0"
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 60000
+  use_external_ip: true
+
+redis:
+  address: 127.0.0.1:6379
+
+keys:
+  ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
+
+# TURN is off by default (SIP calls never need it; browser calls from typical
+# Indian networks connect over UDP/7881-TCP). To serve callers behind very
+# restrictive firewalls, enable TURN/TLS per docs/deploy-mumbai.md.
+turn:
+  enabled: false
+
+logging:
+  level: info
+  json: true

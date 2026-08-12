@@ -1,0 +1,17 @@
+{
+  "name": "inbound-dispatch",
+  "trunk_ids": ["${INBOUND_TRUNK_ID}"],
+  "rule": {
+    "dispatchRuleIndividual": {
+      "roomPrefix": "call-"
+    }
+  },
+  "room_config": {
+    "agents": [
+      {
+        "agent_name": "${LIVEKIT_AGENT_NAME}",
+        "metadata": "{}"
+      }
+    ]
+  }
+}
